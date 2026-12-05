@@ -14,7 +14,10 @@
 [![Gmail API](https://img.shields.io/badge/Gmail%20API-read--only-4285F4?style=for-the-badge&logo=gmail&logoColor=white)](#)
 [![Netlify](https://img.shields.io/badge/Website-Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](#)
 
-[🌐 Live Website](https://YOUR-SITE.netlify.app) · [📄 Sample Report](frontend/Hisaab_Bot_Money_Report_Nov_2026.pdf) · [🎤 Pitch Deck](frontend/Hisaab_Bot_Pitch.pdf) · [🛠 Setup](#-backend-setup)
+[🌐 Live Website]([https://YOUR-SITE.netlify.app](https://hisaabbot.netlify.app/)) · [📄 Sample Report](frontend/Hisaab_Bot_Money_Report_Nov_2026.pdf) · [🎤 Pitch Deck](frontend/Hisaab_Bot_Pitch.pdf) · [🛠 Setup](#-backend-setup)
+
+
+VIDEO LINKS: https://drive.google.com/drive/folders/11HSL1FiXTDdK0nX6G28nqUWY4aVEu4YI
 
 ![Hisaab.Bot website](docs/screenshots/hero.png)
 
