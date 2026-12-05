@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hisaab.Bot · Auto-detection of transactions & P2P tracking on WhatsApp</title>
+<meta name="description" content="Hisaab.Bot is a WhatsApp finance assistant for Pakistan. It auto-detects bank transactions, tracks who paid whom (Person-to-Person), flags unknown payees and sets a savings target. DevFest Hackathon 2026.">
+<meta property="og:title" content="Hisaab.Bot · Aap ka paisa, aap ki zubaan mein">
+<meta property="og:description" content="Auto-detection of transactions and Person-to-Person tracking inside WhatsApp.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%234285F4'/%3E%3Cpath d='M32 2a30 30 0 0 1 30 30H32z' fill='%23EA4335'/%3E%3Cpath d='M62 32a30 30 0 0 1-30 30V32z' fill='%23FBBC04'/%3E%3Cpath d='M32 62A30 30 0 0 1 2 32h30z' fill='%2334A853'/%3E%3Ccircle cx='32' cy='32' r='19' fill='%23fff'/%3E%3Ctext x='32' y='41' font-size='24' font-family='Arial' font-weight='700' text-anchor='middle' fill='%230F1B33'%3EH%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a href="#top" class="logo"><span class="logo-av"><b>H</b></span><span>Hisaab<span class="dot">.</span>Bot</span></a>
+    <nav class="links" id="links">
+      <a href="#problem">Problem</a>
+      <a href="#features">Features</a>
+      <a href="#p2p">P2P</a>
+      <a href="#how">How it works</a>
+      <a href="#demo">Demo</a>
+      <a href="#report">Report</a>
+      <a href="#audience">Audience</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="#team">Team</a>
+    </nav>
+    <a href="assets/Hisaab_Bot_Money_Report_Nov_2026.pdf" download class="btn btn-sm nav-cta">⬇ Download report</a>
+    <button class="burger" id="burger" aria-label="Open menu"><i></i><i></i><i></i></button>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div>
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <div class="kicker"><span class="dots"><i></i><i></i><i></i><i></i></span>DevFest Hackathon 2026</div>
+      <h1>Hisaab<span>.</span>Bot</h1>
+      <div class="feat">
+        <span class="f1">⚡ Auto-detection of transactions</span>
+        <span class="f2">⇄ Person-to-Person (P2P) tracking</span>
+      </div>
+      <p class="tag">Aap ka paisa, aap ki zubaan mein.</p>
+      <p class="hero-lead">A personal finance assistant that lives inside <b>WhatsApp</b>. It reads your bank alerts automatically, understands Roman Urdu, voice notes and receipt photos, knows <b>who paid whom</b>, flags transactions you don't recognise, and tells you what to save.</p>
+      <div class="cta">
+        <a href="#how" class="btn">How it works</a>
+        <a href="#p2p" class="btn btn-ghost">Why P2P matters →</a>
+        <a href="assets/Hisaab_Bot_Money_Report_Nov_2026.pdf" download class="btn btn-yellow">⬇ Sample PDF report</a>
+      </div>
+    </div>
+
+    <div class="hero-phone">
+      <iframe class="hero-frame" scrolling="no" src="assets/hero-chat.html" title="Hisaab Bot interactive WhatsApp demo: bank alert, voice note, manual expense and receipt OCR" loading="eager"></iframe>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STATS ============ -->
+<section class="stats">
+  <div class="wrap stats-in">
+    <div class="stat"><div class="n" data-count="99.1" data-suffix="M">0</div><div class="l">branchless-banking app users in Pakistan, FY26</div></div>
+    <div class="stat"><div class="n" data-count="30.4" data-suffix="M">0</div><div class="l">bank mobile-app users, FY26</div></div>
+    <div class="stat"><div class="n">0</div><div class="l">places that show all your money together, until now</div></div>
+    <div class="stat"><div class="n">1</div><div class="l">WhatsApp chat is all Hisaab.Bot needs</div></div>
+  </div>
+  <p class="wrap src">Source: State Bank of Pakistan, Annual Payment Systems Review FY26. One person can use more than one app.</p>
+</section>
+
+<!-- ============ PROBLEM ============ -->
+<section class="sec" id="problem">
+  <div class="wrap">
+    <span class="eyebrow red">The problem</span>
+    <h2>"Mera paisa <em class="c-red">kahan gaya?</em>"</h2>
+    <p class="sub">Money moves through banks, wallets and cash, but the record is scattered across emails, SMS, paper slips and memory. Nobody has one place that answers it.</p>
+    <div class="grid4 reveal">
+      <div class="card"><div class="ic bg-blue">🏦</div><h3>Bank account</h3><p>Salary, fees and transfers. Alerts arrive by email or SMS and are never added up.</p></div>
+      <div class="card"><div class="ic bg-red">📱</div><h3>Wallets</h3><p>Transfers, bills and top-ups. Each app shows only its own history.</p></div>
+      <div class="card"><div class="ic bg-yellow">🧾</div><h3>Receipts</h3><p>Paper slips from shops that end up in a pocket or the bin.</p></div>
+      <div class="card"><div class="ic bg-green">💵</div><h3>Cash</h3><p>Chai, rickshaw, lunch: daily small spends with no record at all.</p></div>
+    </div>
+    <div class="callout reveal"><b>And the hidden problem:</b> even when a transfer is recorded, the bank app only shows a raw name or number. It never tells you whether that Rs 1,200 came from a rider, a friend or a customer.</div>
+  </div>
+</section>
+
+<!-- ============ FEATURES ============ -->
+<section class="sec alt" id="features">
+  <div class="wrap">
+    <span class="eyebrow blue">What it does</span>
+    <h2>Two core powers, <em class="c-blue">one chat</em></h2>
+    <div class="core reveal">
+      <div class="core-card y">
+        <div class="core-ic">⚡</div>
+        <h3>Auto-detection of transactions</h3>
+        <p>Hisaab.Bot checks your inbox every 5 minutes, picks out bank alert emails, and saves each debit and credit by itself: amount, type, date, bank and the other party's name. You don't type anything.</p>
+        <ul><li>Only bank senders, only new mail</li><li>Connects with Google sign-in, no passwords stored</li><li>Never saves the same alert twice</li></ul>
+      </div>
+      <div class="core-card g">
+        <div class="core-ic">⇄</div>
+        <h3>Person-to-Person (P2P) tracking</h3>
+        <p>Every transfer is between two parties. Hisaab.Bot reads the name on each alert, asks you once who it is (Rider, Dost, Customer, Family, Bill), and remembers them every time after.</p>
+        <ul><li>"Kis ne paise bheje?" / "Maine kis ko bheje?"</li><li>"Water bill diya?" answered with date and bank</li><li>First-time payees are flagged as unknown</li></ul>
+      </div>
+    </div>
+    <div class="grid3 reveal">
+      <div class="mini"><span class="mi bg-red">⚠️</span><div><h4>Unknown payee alerts</h4><p>A new name, a late-night debit or an unusual amount triggers a question right away.</p></div></div>
+      <div class="mini"><span class="mi bg-blue">💬</span><div><h4>Text, voice or photo</h4><p>"Lunch pe 850 lagay", a voice note or a receipt photo. All become clean entries.</p></div></div>
+      <div class="mini"><span class="mi bg-green">🎯</span><div><h4>25% savings target</h4><p>For every Rs 10,000 spent, save Rs 2,500. The percentage can be changed in one message.</p></div></div>
+      <div class="mini"><span class="mi bg-yellow">🔢</span><div><h4>Exact totals</h4><p>AI only reads messages. Every total comes from the database, so numbers are never guessed.</p></div></div>
+      <div class="mini"><span class="mi bg-blue">📊</span><div><h4>Weekly report</h4><p>A short Sunday summary: where the money went and how close you are to your target.</p></div></div>
+      <div class="mini"><span class="mi bg-green">🔒</span><div><h4>Private by design</h4><p>Google OAuth, read-only access, every entry traceable to its source.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ P2P ============ -->
+<section class="sec" id="p2p">
+  <div class="wrap">
+    <span class="eyebrow red">Person → Person</span>
+    <h2>Paisa aaya, paisa gaya. <em class="c-red">Magar kis ka?</em></h2>
+    <p class="sub">Bank apps show a raw name or number. A general AI chatbot sees nothing at all. Hisaab.Bot knows the person and the reason.</p>
+    <div class="ptable reveal">
+      <div class="prow phead"><div>Transaction</div><div>Bank app shows</div><div>General AI chatbot</div><div>Hisaab.Bot knows</div></div>
+      <div class="prow">
+        <div class="flow"><span class="who bg-blue">You</span><b>→ Rs 2,340 →</b><span class="who bg-gray">Water Board</span></div>
+        <div><code>1BILL PMT KW&amp;SC 00128…</code></div>
+        <div class="no">✕ Cannot see your account</div>
+        <div class="yes">✔ <b>Water bill, December.</b> Paid by you from Meezan on 3 Dec.</div>
+      </div>
+      <div class="prow">
+        <div class="flow"><span class="who bg-yellow">Bike rider</span><b>→ Rs 1,200 →</b><span class="who bg-blue">You</span></div>
+        <div><code>IBFT CR 0300-xxxx567 RAZA M</code></div>
+        <div class="no">✕ Cannot tell a rider from a friend</div>
+        <div class="yes">✔ <b>Rider (Raza), delivery refund.</b> Tagged once, remembered always.</div>
+      </div>
+      <div class="prow">
+        <div class="flow"><span class="who bg-green">Dost Ali</span><b>→ Rs 5,000 →</b><span class="who bg-blue">You</span></div>
+        <div><code>IBFT CR ALI RAZA</code></div>
+        <div class="no">✕ No memory of last month</div>
+        <div class="yes">✔ <b>Dost, rent share.</b> 3rd payment from Ali this month: Rs 15,000.</div>
+      </div>
+      <div class="prow">
+        <div class="flow"><span class="who bg-blue">You</span><b>→ Rs 15,000 →</b><span class="who bg-red">???</span></div>
+        <div><code>IBFT DR M. ASIF KHAN</code></div>
+        <div class="no">✕ Cannot know the name is new</div>
+        <div class="yes">✔ <b>Unknown payee, flagged.</b> You are asked right away.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section class="sec alt" id="how">
+  <div class="wrap">
+    <span class="eyebrow blue">How it works</span>
+    <h2>Two paths into <em class="c-blue">one ledger</em></h2>
+    <p class="sub">Messages you send are processed instantly. Bank alerts are picked up automatically in the background.</p>
+    <div class="path reveal">
+      <div class="path-l">Path 1 · You send a message</div>
+      <div class="nodes">
+        <div class="node" style="--c:#0b8a5e"><b>WhatsApp</b><span>Text, receipt photo or voice note</span></div>
+        <div class="node" style="--c:#4285f4"><b>Cloud API + Express</b><span>Webhook routes text, image or audio</span></div>
+        <div class="node" style="--c:#ea4335"><b>Groq AI</b><span>LLM, Vision OCR, Whisper extract amount, merchant, category</span></div>
+        <div class="node" style="--c:#34a853"><b>Supabase</b><span>Saved in Postgres with its source</span></div>
+        <div class="node" style="--c:#0f1b33"><b>Confirmation</b><span>Bot replies so you can correct it</span></div>
+      </div>
+    </div>
+    <div class="path reveal">
+      <div class="path-l">Path 2 · Auto-detection, every 5 minutes</div>
+      <div class="nodes">
+        <div class="node" style="--c:#5f6b7a"><b>node-cron</b><span>Runs every 5 minutes</span></div>
+        <div class="node" style="--c:#4285f4"><b>Gmail API</b><span>OAuth, read-only, no passwords</span></div>
+        <div class="node" style="--c:#e0a800"><b>Bank filter</b><span>Only bank senders, only new mail</span></div>
+        <div class="node" style="--c:#ea4335"><b>Groq AI</b><span>Reads amount, type and the other party's name</span></div>
+        <div class="node" style="--c:#34a853"><b>P2P match + alert</b><span>Known person saved; unknown asked at once</span></div>
+      </div>
+    </div>
+    <div class="stack reveal">
+      <span>Node.js</span><span>Express</span><span>WhatsApp Cloud API</span><span>Groq LLM</span><span>Groq Vision</span><span>Whisper</span><span>Supabase Postgres</span><span>Gmail API</span><span>node-cron</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DEMO ============ -->
+<section class="sec" id="demo">
+  <div class="wrap">
+    <span class="eyebrow green">See it in WhatsApp</span>
+    <h2>What a user <em class="c-green">actually sees</em></h2>
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-tab="0">1 · Logging an expense</button>
+      <button class="tab" data-tab="1">2 · Auto-detect &amp; P2P</button>
+      <button class="tab" data-tab="2">3 · Savings &amp; report</button>
+    </div>
+    <div class="demo-in">
+      <div class="phone sm"><div class="screen">
+        <div class="wa-head"><span class="wa-av"><b>H</b></span><div><div class="wa-n">Hisaab Bot</div><div class="wa-s">online</div></div></div>
+        <div class="wa-body" id="demoChat"></div>
+      </div></div>
+      <div class="demo-copy" id="demoCopy"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REPORT ============ -->
+<section class="sec alt" id="report">
+  <div class="wrap report-in">
+    <div class="report-copy">
+      <span class="eyebrow yellow">Monthly PDF report</span>
+      <h2>Your whole month, <em class="c-yellow">in one PDF</em></h2>
+      <p class="sub">Reply <b>"report"</b> on WhatsApp and Hisaab.Bot sends a clean, two-page money report built from your ledger. Here is a real sample for November 2026.</p>
+      <ul class="rlist">
+        <li><span class="bg-blue">1</span>Money spent, received, net and number of transactions</li>
+        <li><span class="bg-red">2</span>Where the money went, by category</li>
+        <li><span class="bg-yellow">3</span>How each transaction was added: auto-detected email, receipt, voice or text</li>
+        <li><span class="bg-green">4</span>Merchants and senders with P2P labels (Shop, Customer, Bill, Rider, Dost)</li>
+        <li><span class="bg-blue">5</span>Top 5 payments, banks, daily spending chart and a 25% savings target</li>
+      </ul>
+      <div class="cta">
+        <a href="assets/Hisaab_Bot_Money_Report_Nov_2026.pdf" download class="btn">⬇ Download PDF report</a>
+        <a href="assets/Hisaab_Bot_Money_Report_Nov_2026.pdf" target="_blank" rel="noopener" class="btn btn-line">Open in new tab</a>
+      </div>
+      <p class="fine">PDF · 2 pages · A4 · sample data for Syed Hassan Ahmed</p>
+    </div>
+    <a class="report-prev" href="assets/Hisaab_Bot_Money_Report_Nov_2026.pdf" target="_blank" rel="noopener" aria-label="Open the sample PDF report">
+      <img src="assets/report-page-2.jpg" alt="Report page 2: top payments, banks and daily spending" class="pg pg2" loading="lazy">
+      <img src="assets/report-page-1.jpg" alt="Report page 1: summary, categories and merchants" class="pg pg1" loading="lazy">
+      <span class="pdf-badge">PDF</span>
+    </a>
+  </div>
+</section>
+
+<!-- ============ COMPARE ============ -->
+<section class="sec alt" id="compare">
+  <div class="wrap">
+    <span class="eyebrow yellow">"ChatGPT ya bank app bhi to ye kar sakta hai?"</span>
+    <h2>Others <em class="c-yellow">show</em> transactions. Hisaab.Bot <em class="c-green">understands</em> them.</h2>
+    <div class="tbl-wrap reveal">
+      <table class="cmp">
+        <thead><tr><th>Question</th><th>General AI chatbot</th><th>Bank mobile app</th><th class="hb">Hisaab.Bot</th></tr></thead>
+        <tbody>
+          <tr><td>Who paid me: rider, friend or customer?</td><td class="no">✕ No access to your bank</td><td class="no">✕ Only a raw name or number</td><td class="yes">✔ Labels each person once and remembers</td></tr>
+          <tr><td>Was the water bill paid, and by whom?</td><td class="no">✕ Cannot know</td><td class="no">✕ Only inside that one account</td><td class="yes">✔ "Haan, 3 Dec ko aap ne Meezan se diya"</td></tr>
+          <tr><td>Is this transaction unknown?</td><td class="no">✕ No history to compare</td><td class="no">✕ Does not flag new payees</td><td class="yes">✔ Flags first-time payees and asks you</td></tr>
+          <tr><td>Bank, wallet, cash and receipts in one place</td><td class="no">✕ Only what you paste</td><td class="no">✕ Its own account only</td><td class="yes">✔ One ledger with every source</td></tr>
+          <tr><td>Logs spending without being asked</td><td class="no">✕ Waits for you</td><td class="no">✕ No cash logging</td><td class="yes">✔ Auto-detects bank alerts every 5 min</td></tr>
+          <tr><td>Exact totals by person or category</td><td class="no">✕ Can miscount long lists</td><td class="no">✕ Limited filters</td><td class="yes">✔ Totals from a database query</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AUDIENCE ============ -->
+<section class="sec" id="audience">
+  <div class="wrap">
+    <span class="eyebrow green">Who it is for</span>
+    <h2>Built for people who spend <em class="c-green">every day</em> but never track</h2>
+    <div class="aud reveal">
+      <div class="aud-card yes-card">
+        <h3>✔ Target audience</h3>
+        <ul>
+          <li><b>University students</b> managing a monthly allowance and daily cash spends</li>
+          <li><b>Freelancers</b> with irregular income who need to know what came in and from whom</li>
+          <li><b>Young salaried professionals</b> (18–35) with bank alerts on Gmail</li>
+          <li><b>Businesses and shopkeepers</b> who receive payments from customers, riders and suppliers</li>
+          <li>Urban smartphone users comfortable with WhatsApp and Roman Urdu</li>
+        </ul>
+      </div>
+      <div class="aud-card no-card">
+        <h3>✕ Not our audience (for now)</h3>
+        <ul>
+          <li><b>People without smartphones</b> or WhatsApp</li>
+          <li><b>Investors and traders</b> looking for stock or portfolio advice</li>
+          <li><b>Large companies</b> that need full accounting software, payroll and audits</li>
+          <li>Users who share no bank alert and never log cash</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ROADMAP ============ -->
+<section class="sec alt" id="roadmap">
+  <div class="wrap">
+    <span class="eyebrow blue">Future scope</span>
+    <h2>Where Hisaab.Bot <em class="c-blue">goes next</em></h2>
+    <div class="road reveal">
+      <div class="ph" style="--c:#4285f4"><span class="pd"></span><small>Phase 1 · Now</small><h3>Pilot</h3><ul><li>WhatsApp logging: text, voice, photo</li><li>Auto-detection from Gmail bank alerts</li><li>P2P tracking and unknown-payee alerts</li><li>25% savings target</li></ul></div>
+      <div class="ph" style="--c:#ea4335"><span class="pd"></span><small>Phase 2 · Next</small><h3>Multi-bank ledger</h3><ul><li>Several banks and wallets in one ledger</li><li>Import old statements and merge with past data, no duplicates</li><li>Read SMS alerts too</li></ul></div>
+      <div class="ph" style="--c:#e0a800"><span class="pd"></span><small>Phase 3 · Later</small><h3>Reports and tax</h3><ul><li>Final monthly and yearly PDF statement on WhatsApp (<a href="#report" class="lnk">see sample</a>)</li><li>Income tax estimate on current FBR slabs</li><li>Tax-season summary and zakat calculator</li></ul></div>
+      <div class="ph" style="--c:#34a853"><span class="pd"></span><small>Phase 4 · Scale</small><h3>Business and open banking</h3><ul><li>Shopkeeper mode: customer and supplier ledger</li><li>Direct bank data once SBP Open Banking rules are in force</li><li>Self-hosted AI model for privacy</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PILOT ============ -->
+<section class="sec" id="pilot">
+  <div class="wrap">
+    <span class="eyebrow green">Proving it works</span>
+    <h2>We test the <em class="c-green">weakest assumption</em> first</h2>
+    <p class="sub">Pilot: 30–50 students, freelancers and small shopkeepers, for 4 weeks. Will people connect Gmail and keep logging the rest?</p>
+    <div class="metrics reveal">
+      <div class="m"><b class="c-blue">97%+</b><span>amount and direction read correctly</span></div>
+      <div class="m"><b class="c-red">70%+</b><span>capture rate: logged ÷ bank statement</span></div>
+      <div class="m"><b class="c-yellow">&lt;10 s</b><span>median time to log one expense</span></div>
+      <div class="m"><b class="c-green">40%+</b><span>users still active in week 4</span></div>
+      <div class="m"><b>&lt;2%</b><span>wrong totals in answers</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TEAM ============ -->
+<section class="sec alt" id="team">
+  <div class="wrap">
+    <span class="eyebrow blue">The team</span>
+    <h2>Six builders, <em class="c-blue">one WhatsApp chat</em></h2>
+    <div class="team reveal">
+      <div class="mem lead"><span class="av" style="--c:#4285f4">TH</span><div><b>Taha Haider Khan</b><small>Team Lead</small></div></div>
+      <div class="mem"><span class="av" style="--c:#ea4335">AH</span><div><b>Abdul Haseeb Qazi</b><small>Team Member</small></div></div>
+      <div class="mem"><span class="av" style="--c:#e0a800">MM</span><div><b>Muhammad Mohib</b><small>Team Member</small></div></div>
+      <div class="mem"><span class="av" style="--c:#34a853">MW</span><div><b>Muhammad Wajah Khan</b><small>Team Member</small></div></div>
+      <div class="mem"><span class="av" style="--c:#4285f4">S</span><div><b>Sumeet</b><small>Team Member</small></div></div>
+      <div class="mem"><span class="av" style="--c:#ea4335">SH</span><div><b>Syed Hassan Ahmed</b><small>Team Member</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CLOSING ============ -->
+<section class="closing">
+  <div class="wrap">
+    <h2>One WhatsApp chat.<br><em>Every rupee</em> accounted for.</h2>
+    <p>Hisaab.Bot turns scattered bank alerts, receipts, voice notes and cash into one honest ledger, and tells you who paid whom.</p>
+    <div class="dots big"><i></i><i></i><i></i><i></i></div>
+    <p class="thanks">Shukriya! · DevFest Hackathon 2026</p>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span>© 2026 Hisaab.Bot · Built by Team Hisaab.Bot for DevFest Hackathon 2026</span>
+    <span>Demo screens are illustrative. Figures from SBP Annual Payment Systems Review FY26.</span>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
