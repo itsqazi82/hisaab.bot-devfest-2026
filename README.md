@@ -4,16 +4,19 @@
 
 ### Aap ka paisa, aap ki zubaan mein.
 
-**A WhatsApp personal finance assistant for Pakistan with auto-detection of transactions and Person-to-Person (P2P) tracking.**
+**A WhatsApp finance assistant for Pakistan that automates expense tracking.** Log expenses in Roman Urdu, by voice note or receipt photo, auto-detect bank transactions from Gmail, and ask spending questions, all inside one WhatsApp chat.
 
 [![DevFest Hackathon 2026](https://img.shields.io/badge/DevFest-Hackathon%202026-4285F4?style=for-the-badge)](#)
 [![WhatsApp](https://img.shields.io/badge/WhatsApp-Cloud%20API-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](#)
 [![Node.js](https://img.shields.io/badge/Node.js-Express-339933?style=for-the-badge&logo=node.js&logoColor=white)](#)
 [![Groq](https://img.shields.io/badge/Groq-LLM%20%7C%20Vision%20%7C%20Whisper-EA4335?style=for-the-badge)](#)
 [![Supabase](https://img.shields.io/badge/Supabase-Postgres-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](#)
+[![Gmail API](https://img.shields.io/badge/Gmail%20API-read--only-4285F4?style=for-the-badge&logo=gmail&logoColor=white)](#)
 [![Netlify](https://img.shields.io/badge/Website-Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](#)
 
-[🌐 Live Website](https://YOUR-SITE.netlify.app) · [📄 Sample Report (PDF)](website/assets/Hisaab_Bot_Money_Report_Nov_2026.pdf) · [🎬 Demo](#-demo) · [🛠 Setup](#-getting-started)
+[🌐 Live Website](https://YOUR-SITE.netlify.app) · [📄 Sample Report](frontend/Hisaab_Bot_Money_Report_Nov_2026.pdf) · [🎤 Pitch Deck](frontend/Hisaab_Bot_Pitch.pdf) · [🛠 Setup](#-backend-setup)
+
+![Hisaab.Bot website](docs/screenshots/hero.png)
 
 </div>
 
@@ -23,33 +26,33 @@
 
 - [The Problem](#-the-problem)
 - [Our Solution](#-our-solution)
-- [Core Features](#-core-features)
-- [Why not ChatGPT or a Bank App?](#-why-not-chatgpt-or-a-bank-app)
-- [Demo](#-demo)
-- [How It Works](#-how-it-works)
-- [Tech Stack](#-tech-stack)
-- [Project Structure](#-project-structure)
-- [Getting Started](#-getting-started)
+- [Project Status at a Glance](#-project-status-at-a-glance)
+- [What Works Today (Backend)](#-what-works-today-backend)
+- [Known Issues and Fixes](#-known-issues-and-fixes)
+- [Not Built Yet](#-not-built-yet)
+- [Why Not ChatGPT or a Bank App?](#-why-not-chatgpt-or-a-bank-app)
+- [Architecture](#-architecture)
+- [Repository Structure](#-repository-structure)
+- [Backend Setup](#-backend-setup)
 - [Environment Variables](#-environment-variables)
+- [API Endpoints](#-api-endpoints)
 - [Database Schema](#-database-schema)
-- [Bot Commands](#-bot-commands)
-- [Website (Landing Page)](#-website-landing-page)
-- [Monthly PDF Report](#-monthly-pdf-report)
+- [Testing the Bot](#-testing-the-bot)
+- [Website (Frontend)](#-website-frontend)
+- [Monthly PDF Report and Pitch Deck](#-monthly-pdf-report-and-pitch-deck)
+- [What Is Real and What Is Simulated](#-what-is-real-and-what-is-simulated)
+- [Security](#-security)
+- [Troubleshooting](#-troubleshooting)
 - [Target Audience](#-target-audience)
 - [Pilot and Success Metrics](#-pilot-and-success-metrics)
-- [Known Limitations](#-known-limitations)
 - [Roadmap](#-roadmap)
-- [Privacy and Security](#-privacy-and-security)
 - [Team](#-team)
-- [License](#-license)
 
 ---
 
 ## ❓ The Problem
 
 > **"Mera paisa kahan gaya?"** Nobody in Pakistan has one place that answers this.
-
-Money moves through **banks, wallets, receipts and cash**, but the record is scattered across emails, SMS, paper slips and memory.
 
 | Source | What happens today |
 |---|---|
@@ -58,9 +61,9 @@ Money moves through **banks, wallets, receipts and cash**, but the record is sca
 | 🧾 **Receipts** | Paper slips end up in a pocket or the bin |
 | 💵 **Cash** | Chai, rickshaw, lunch: no record at all |
 
-**The hidden problem: Person → Person.** Even when a transfer is recorded, the bank app only shows a raw name or number like `IBFT CR 0300-xxxx567 RAZA M`. It never tells you whether that Rs 1,200 came from a **rider**, a **friend** or a **customer**.
+**The hidden problem: Person → Person.** A bank app shows `IBFT CR 0300-xxxx567 RAZA M`, but never tells you whether that Rs 1,200 came from a **rider**, a **friend** or a **customer**.
 
-- **99.1M** branchless-banking app users in Pakistan (FY26)
+- **99.1M** branchless-banking app users (FY26)
 - **30.4M** bank mobile-app users (FY26)
 
 <sub>Source: State Bank of Pakistan, Annual Payment Systems Review FY26. One person can use more than one app.</sub>
@@ -69,440 +72,525 @@ Money moves through **banks, wallets, receipts and cash**, but the record is sca
 
 ## 💡 Our Solution
 
-**Hisaab.Bot** is a finance assistant that lives inside **WhatsApp**: no new app to install and no new habit to form.
+**Hisaab.Bot** lives inside **WhatsApp**: no new app and no new habit.
 
-- Send a message in **Roman Urdu**, a **voice note** or a **receipt photo**, and it becomes a clean ledger entry.
-- **Bank alerts are detected automatically** from Gmail every 5 minutes, so you type nothing.
-- Every transaction is linked to a **person or business** (Rider, Dost, Customer, Family, Bill), so you always know **who paid whom**.
-- **Unknown payees are flagged** right away.
-- A **25% savings target** and a **weekly report** turn records into action.
-
-> **Design rule:** AI only *reads and understands* messages. Every total, balance and savings figure is calculated from the **database**, so numbers are exact and never guessed.
+- **⚡ Auto-detection of transactions:** bank alert emails are read from Gmail every 5 minutes and saved automatically.
+- **💬 Text, voice or photo:** Roman Urdu messages, voice notes (Whisper) and receipt photos (Vision OCR) become ledger entries.
+- **📊 Ask anything:** *"Food pe kitna kharch hua?"* Totals come from the **database**, never from AI arithmetic.
+- **⇄ Person-to-Person (P2P) tracking** *(in progress)*: know **who paid whom** (Rider, Dost, Customer, Family, Bill).
 
 ---
 
-## ✨ Core Features
+## 🚦 Project Status at a Glance
 
-### ⚡ 1. Auto-detection of Transactions
-- Checks the connected Gmail inbox **every 5 minutes** (`node-cron`)
-- Picks up only **bank alert emails** from known bank senders, and only new mail
-- Extracts **amount, debit/credit, date, bank and the other party's name**
-- Saves each alert once (duplicate-safe by email message ID)
-- Uses Google OAuth with **read-only** access, and never stores passwords
+| Area | Status | Notes |
+|---|:---:|---|
+| WhatsApp webhook (verify + receive) | ✅ | Text, image and audio |
+| Onboarding over WhatsApp | ✅ | Gmail (optional) → bank name → bank sender email |
+| Manual expense / income (English + Roman Urdu) | ✅ | Groq LLM; understands *5 hazar* and *1.2k* |
+| Receipt OCR | ✅ | Single receipt **or** handwritten list of expenses |
+| Voice notes | ✅ | Groq Whisper, then handled like a typed message |
+| Finance questions | ✅ | Monthly total, category, income, balance, summary, recent, last |
+| Duplicate email protection | ✅ | `processed_emails` table |
+| Gmail OAuth (read-only) | ⚠️ | Needs [Fix #1](#fix-1--add-the-missing-gmail_connected_at-column) (missing DB column) |
+| **Auto-detection of bank transactions** | ⚠️ | Cron every 5 min, works after [Fix #1](#fix-1--add-the-missing-gmail_connected_at-column) |
+| Multiple banks per user | ⚠️ | Works in onboarding; "add another bank" later needs [Fix #2](#fix-2--make-add-another-bank-work-after-onboarding) |
+| **P2P labels** (who paid whom) | ❌ | Party name is saved as `merchant`; labels and people memory are not built |
+| Unknown payee alerts · savings target · reports · edit/undo | ❌ | Not built yet |
+| Website (landing page + interactive demo) | ✅ | Static, responsive, Netlify-ready |
+| Pitch deck (PDF + PPTX) and sample PDF report | ✅ | In `frontend/` |
+| Website connected to the live bot | ❌ | The website is a showcase with scripted chats |
+| Automated tests | ❌ | None yet |
 
-### ⇄ 2. Person-to-Person (P2P) Tracking
-- Reads the sender or receiver name on every alert
-- For a new name it asks **once**: *Rider, Dost, Customer, Family, Bill, Shop…*
-- Remembers the label and **recognises the person automatically** next time
-- Answers questions such as:
-  - *"Kis ne paise bheje?"* (who sent me money)
-  - *"Maine kis kis ko bheje?"* (whom did I pay)
-  - *"Water bill diya?"* answered with the date, amount and bank
-
-### ⚠️ 3. Unknown Payee Alerts
-A first-time payee, a late-night debit or an unusually large amount triggers an immediate question, with advice to contact the bank if the user doesn't recognise it.
-
-### 💬 4. Text, Voice or Photo
-
-| Input | Example | Processed by |
-|---|---|---|
-| Text | `Aaj lunch pe 850 lagay` | Groq LLM |
-| Voice note | *"Petrol teen hazaar ka dalwaya"* | Groq Whisper, then LLM |
-| Receipt photo | Imtiaz grocery slip | Groq Vision (OCR) |
-
-### 🎯 5. Savings Target (25% Rule)
-For every **Rs 10,000 spent**, set aside **Rs 2,500**. The user can change the percentage in one message: `percentage 20% kar do`.
-
-### 📊 6. Weekly and Monthly Reports
-- A short **Sunday summary** on WhatsApp
-- A two-page **monthly PDF report** ([see sample](#-monthly-pdf-report))
+**Legend:** ✅ working · ⚠️ works with a fix or has a gap · ❌ not built yet
 
 ---
 
-## 🤖 Why not ChatGPT or a Bank App?
+## ✅ What Works Today (Backend)
+
+### 1. Onboarding
+```
+👤 Hi
+🤖 👋 Welcome to AI Finance Assistant!
+🤖 📧 Step 1/2: Connect Gmail (Google link), or type "skip"
+🤖 🏦 Step 2/2: Aap kis bank ko track karna chahte hain?   👤 Meezan
+🤖 📩 Bank emails kis sender se aati hain?                   👤 no-reply@meezanbank.com
+🤖 🎉 Setup complete!
+```
+Gmail is optional (`skip`, `no`, `nahi`, `later`, `baad mein`). The user can type `connect gmail` later.
+
+### 2. Auto-detection of bank transactions
+- `node-cron` runs **every 5 minutes** for users with Gmail connected.
+- It searches **only** emails `from:` the configured bank senders, up to 25 per run.
+- Groq separates real debits and credits from statements, promotions and OTPs.
+- The bot saves the transaction and alerts the user:
+  ```
+  🏦 New Transaction Alert
+  💸 PKR 2,340 · 🏪 KW&SC · 📄 Bills · 💳 Expense
+  ✅ Automatically recorded.
+  ```
+
+### 3. Manual entry
+```
+Aaj KFC pe 1200 kharch hue   → ✅ Expense added! PKR 1,200 · KFC · 🍔 Food
+Salary 100000 received       → ✅ Income added!  PKR 100,000
+```
+
+### 4. Receipt OCR
+- **A printed receipt** becomes one expense with the **total** amount.
+- **A handwritten or typed list** (`Medicine = 7000`, `Food = 4000`…) becomes one expense per line, with the total line skipped.
+
+### 5. Voice notes
+The audio is transcribed with `whisper-large-v3-turbo` and then routed like typed text, so it works for both adding expenses and asking questions.
+
+### 6. Finance questions
+
+| Ask | Intent |
+|---|---|
+| `Is month total expense?` | `monthly_total` |
+| `Food pe kitna kharch hua?` | `category_total` |
+| `Is month income kitni?` | `monthly_income` |
+| `Balance kya hai?` | `balance` |
+| `September ka summary` | `monthly_summary` (also `last_month`, `today`) |
+| `Recent expenses dikhao` | `recent_transactions` (last 5) |
+| `Last transaction?` | `last_transaction` |
+| `help` | help menu |
+
+**Categories:** Food · Transport · Petrol · Shopping · Bills · Entertainment · Health · Education · Mobile · Bank Fees · Income · Other
+
+---
+
+## ⚠️ Known Issues and Fixes
+
+Found by reading the current code. **Fix #1 and #2 matter most for the demo.**
+
+### Fix #1 · Add the missing `gmail_connected_at` column
+**Problem:** `server.js` writes `gmail_connected_at` and `bankTransactionHandler.js` reads it, but `schema.sql` never creates the column.
+
+**Effect:** Gmail connect fails with *"Something went wrong"*, so auto-detection finds nothing.
+
+**Fix:** run this in the Supabase SQL editor and add it to `schema.sql`:
+```sql
+alter table users add column if not exists gmail_connected_at timestamptz;
+```
+
+### Fix #2 · Make "add another bank" work after onboarding
+**Problem:** `startAddBankFlow()` changes `onboarding_step`, but `messageRouter.js` only continues onboarding while `onboarding_complete` is `false`. The bank-name reply goes to Groq instead and fails.
+
+**Fix:** in `backend/utils/messageRouter.js`:
+```js
+if (!user.onboarding_complete || user.onboarding_step !== ONBOARDING_STEPS.DONE) {
+  const consumed = await onboardingHandler.continueOnboarding(user, text);
+  if (consumed) return;
+}
+```
+
+### Fix #3 · Add `.env.example`
+The repo has no `.env.example`. Use the one in [Environment Variables](#-environment-variables), and **never commit the real `.env`**.
+
+### Fix #4 · Validate the date the AI returns
+If Groq returns `transactionDate: "yesterday"`, Postgres rejects the insert and the user gets **no reply**.
+```js
+function safeDate(v) {
+  const d = v ? new Date(v) : null;
+  return d && !Number.isNaN(d.getTime()) ? d.toISOString() : new Date().toISOString();
+}
+```
+Use `safeDate(parsed.transactionDate)` and wrap `db.createExpense()` in `try/catch`.
+
+### Fix #5 · Small improvements
+
+| Issue | Suggested change |
+|---|---|
+| Voice entries are saved with `source = 'manual'` | Pass `'voice'` through to `manualExpenseHandler` |
+| Vision model ID is hard-coded in `groqService.js` | Read it from `GROQ_VISION_MODEL`, and check that the ID exists in your Groq account |
+| Month ranges use the server's timezone | Set `TZ=Asia/Karachi` on the server |
+| The WhatsApp temporary token expires every 24h | Use a permanent System User token for demos |
+
+---
+
+## ❌ Not Built Yet
+
+These are shown in the **pitch and website** as the product vision, but are **not in the backend yet**:
+
+| Feature | What's needed |
+|---|---|
+| **P2P labels** (Rider, Dost, Customer, Family, Bill) | A `people` table + *"RAZA M kaun hai?"* reply step |
+| **"Ask about this"** on bank alerts | A WhatsApp interactive button + reply handler |
+| **Who paid whom** (`kis ne paise bheje?`) | Intents that group by person |
+| **Unknown payee alert** | Flag first-time names on bank alerts |
+| **"Water bill diya?"** | A bill-check intent |
+| **Savings target** (25% rule) | A `savings_pct` column + intent |
+| **Weekly report / monthly PDF** | A Sunday cron job + HTML → PDF sent as a WhatsApp document |
+| **Edit / undo** | Track the last entry per user |
+| **SMS alerts, wallets, statement import, tax estimate** | Future phases |
+
+---
+
+## 🤖 Why Not ChatGPT or a Bank App?
 
 | Question | General AI chatbot | Bank mobile app | **Hisaab.Bot** |
 |---|---|---|---|
-| Who paid me: rider, friend or customer? | ❌ No access to your bank | ❌ Only a raw name or number | ✅ Labels each person once and remembers |
-| Was the water bill paid, and by whom? | ❌ Cannot know | ❌ Only inside that one account | ✅ *"Haan, 3 Dec ko aap ne Meezan se diya"* |
-| Is this transaction unknown? | ❌ No history to compare | ❌ Does not flag new payees | ✅ Flags first-time payees and asks |
-| Bank, wallet, cash and receipts in one place | ❌ Only what you paste | ❌ Its own account only | ✅ One ledger with every source |
 | Logs spending without being asked | ❌ Waits for you | ❌ No cash logging | ✅ Auto-detects bank alerts every 5 min |
-| Exact totals by person or category | ❌ Can miscount long lists | ❌ Limited filters | ✅ Totals from a database query |
+| Bank, cash and receipts in one place | ❌ Only what you paste | ❌ Its own account only | ✅ One ledger with every source |
+| Exact totals by category | ❌ Can miscount | ❌ Limited filters | ✅ Database query |
+| Who paid me: rider, friend or customer? | ❌ No access | ❌ Raw name or number | ⏳ P2P labels (in progress) |
+| Is this transaction unknown? | ❌ No history | ❌ No flag | ⏳ Planned |
 
 ---
 
-## 🎬 Demo
-
-### Example conversations
-
-**Auto-detection and P2P**
-```
-🏦 Bank alert detected (Meezan)
-   Credit Rs 1,200 from "RAZA M".        [💬 Ask about this]
-
-👤 What type of transaction is this?
-🤖 Ye Rs 1,200 ki incoming payment hai, Meezan Bank mein receive hui hai.
-   RAZA M ka naam abhi unknown hai. Ye kis cheez ki payment hai?
-👤 Rider
-🤖 ✅ Raza M ab [Rider] hai. Agli dafa khud pehchan lunga.
-```
-
-**Voice expense**
-```
-👤 🎙 (voice note, 0:05)
-🤖 Voice note samajh aa gaya: "Aaj petrol ke liye 2500 rupay cash diye hain."
-🤖 ✅ Expense added · Transport · Fuel · Cash · Rs 2,500
-```
-
-**Receipt OCR**
-```
-👤 📷 [Imtiaz receipt]  "Ye grocery ka bill bhi add kar do."
-🤖 🧾 Bill scan ho raha hai…
-🤖 ✅ Receipt scanned & expense added
-   Merchant: Imtiaz · Category: Groceries · Date: 05 Dec 2026
-   Milk Rs 580 · Rice Rs 1,450 · Eggs Rs 420 · Cooking oil Rs 1,250
-   Total: Rs 3,700
-```
-
-**Questions**
-```
-👤 Food pe kitna kharch hua?
-🤖 Food: Rs 12,450 (23 entries) · Pichle mahine se 8% kam 👏
-
-👤 Savings plan batao
-🤖 Is mahine kharcha: Rs 40,000
-   Rule: har Rs 10,000 par Rs 2,500 bachat (25%) → Target: Rs 10,000
-```
-
-### Screenshots
-
-> Add your screenshots in `docs/screenshots/` and update the paths below.
-
-| Website hero | P2P tracking | Monthly report |
-|---|---|---|
-| ![Hero](docs/screenshots/hero.png) | ![P2P](docs/screenshots/p2p.png) | ![Report](docs/screenshots/report.png) |
-
----
-
-## ⚙️ How It Works
-
-Two paths feed **one ledger**.
+## 🏗 Architecture
 
 ```mermaid
 flowchart LR
-    subgraph P1["Path 1 · User sends a message"]
-        A[WhatsApp<br/>text / voice / photo] --> B[WhatsApp Cloud API<br/>webhook → Express]
-        B --> C{Message type}
-        C -->|text| D[Groq LLM]
-        C -->|audio| E[Groq Whisper] --> D
-        C -->|image| F[Groq Vision OCR] --> D
-    end
-
-    subgraph P2["Path 2 · Auto-detection every 5 min"]
-        G[node-cron] --> H[Gmail API<br/>OAuth read-only]
-        H --> I[Bank sender filter<br/>new mail only]
-        I --> J[Groq LLM<br/>amount, type, party]
-    end
-
-    D --> K[(Supabase<br/>Postgres ledger)]
-    J --> L{Known person?}
-    L -->|yes| K
-    L -->|no| M[Ask user once:<br/>Rider / Dost / Customer…] --> K
-    K --> N[Totals, savings, reports<br/>from SQL queries]
-    N --> O[Reply on WhatsApp]
+    U[👤 User<br/>WhatsApp] <--> M[Meta WhatsApp<br/>Cloud API]
+    M -- webhook --> E[Node.js / Express]
+    E --> R[messageRouter]
+    R --> H1[Onboarding]
+    R --> H2[Manual entry]
+    R --> H3[Finance questions]
+    R --> H4[Receipt OCR]
+    R --> H5[Voice]
+    H2 & H3 & H4 & H5 --> G[Groq<br/>LLM · Vision · Whisper]
+    H1 & H2 & H3 & H4 --> S[(Supabase<br/>Postgres)]
+    C[⏱ node-cron<br/>every 5 min] --> B[Bank email handler]
+    B --> GM[Gmail API<br/>read-only]
+    B --> G
+    B --> S
+    E -- replies --> M
+    W[🌐 Website<br/>Netlify] -. showcase only .- U
 ```
 
-### Step by step
+**Message routing**
 
-1. **Receive.** The WhatsApp Cloud API sends every incoming message to the Express webhook.
-2. **Understand.** Groq turns text, voice (Whisper) or a photo (Vision) into structured JSON: `amount`, `direction`, `category`, `merchant/party`, `payment_method`.
-3. **Detect.** In the background, a cron job reads new bank alert emails through the Gmail API and extracts the same JSON.
-4. **Match people (P2P).** The party name is normalised and matched against the user's `people` table. A known person is saved directly; a new one is asked about once.
-5. **Store.** Every entry goes to Supabase with its **source** (`text`, `voice`, `receipt`, `bank_email`).
-6. **Answer.** Questions are answered with **SQL queries**, never with AI arithmetic.
-7. **Confirm.** The bot confirms every entry, so a wrong reading is fixed in one reply (`edit 900`, `undo`).
-
----
-
-## 🧰 Tech Stack
-
-| Layer | Technology |
-|---|---|
-| Messaging | WhatsApp Cloud API (Meta) |
-| Backend | Node.js, Express |
-| AI: text | Groq LLM |
-| AI: voice | Groq Whisper |
-| AI: receipts | Groq Vision (OCR) |
-| Database | Supabase (PostgreSQL) |
-| Email detection | Gmail API with Google OAuth 2.0 (read-only) |
-| Scheduler | node-cron (every 5 minutes) |
-| Website | HTML, CSS, JavaScript, hosted on Netlify |
-| Reports | HTML to PDF |
+```mermaid
+flowchart TD
+    A[Incoming message] --> D{Type}
+    D -- image --> E[Receipt OCR → save]
+    D -- audio --> F[Whisper transcript] --> G
+    D -- text --> G{Onboarding done?}
+    G -- no --> G1[Continue onboarding]
+    G -- yes --> H{Command?}
+    H -- add bank / connect gmail / help --> H1[Handle command]
+    H -- other --> I[Groq intent]
+    I -- question --> I1[Query Supabase → reply]
+    I -- expense / income / unknown --> I2[Parse → save → confirm]
+```
 
 ---
 
-## 📁 Project Structure
+## 📁 Repository Structure
 
-> This is the recommended layout. Adjust the names to match your repository.
+> Recommended layout for this repo. Adjust the paths if yours differ.
 
 ```
 hisaab-bot/
-├── bot/                          # WhatsApp bot (Node.js backend)
-│   ├── src/
-│   │   ├── index.js              # Express server + WhatsApp webhook
-│   │   ├── whatsapp/             # send / receive helpers, templates
-│   │   ├── ai/                   # Groq LLM, Whisper and Vision calls + prompts
-│   │   ├── gmail/                # OAuth flow + 5-minute polling job
-│   │   ├── p2p/                  # name normalisation, matching, labels
-│   │   ├── ledger/               # Supabase queries, totals, savings
-│   │   └── reports/              # weekly summary + monthly PDF
-│   ├── supabase/
-│   │   └── schema.sql            # tables and indexes
-│   ├── .env.example
-│   └── package.json
-│
-├── website/                      # Landing page (deployed on Netlify)
-│   ├── index.html
-│   ├── style.css
-│   ├── script.js
-│   ├── netlify.toml
-│   └── assets/
-│       ├── hero-chat.html        # interactive WhatsApp demo in the hero
-│       ├── Hisaab_Bot_Money_Report_Nov_2026.pdf
-│       ├── report-page-1.jpg
-│       └── report-page-2.jpg
-│
+├── README.md
+├── .env.example                      # template, copy it to backend/.env
 ├── docs/
-│   ├── pitch/                    # pitch deck (PDF + PPTX)
-│   └── screenshots/
+│   └── screenshots/                  # images used in this README
 │
-└── README.md
+├── backend/                          # WhatsApp bot (Node.js)
+│   ├── server.js                     # Express, webhook, Gmail OAuth, 5-min cron
+│   ├── package.json
+│   ├── config/        constants.js · supabase.js
+│   ├── services/      whatsappService · groqService · gmailService · dbService
+│   ├── handlers/      onboarding · manualExpense · financeQuery · receipt · voice · bankTransaction
+│   ├── utils/         messageRouter.js · helpers.js
+│   └── supabase/      schema.sql
+│
+└── frontend/                         # Website + pitch material
+    ├── Hisaab_Bot_Pitch.pdf
+    ├── Hisaab_Bot_Pitch.pptx
+    ├── Hisaab_Bot_Money_Report_Nov_2026.pdf
+    └── website/                      # ← Netlify publishes this folder
+        ├── index.html · style.css · script.js · netlify.toml
+        └── assets/
+            ├── hero-chat.html        # interactive WhatsApp demo (iframe)
+            ├── Hisaab_Bot_Money_Report_Nov_2026.pdf
+            └── report-page-1.jpg · report-page-2.jpg
 ```
 
 ---
 
-## 🚀 Getting Started
+## 🛠 Backend Setup
 
 ### Prerequisites
+- **Node.js 18+**
+- A Meta Developer account (WhatsApp Cloud API Test Number)
+- A Groq API key
+- A Supabase project
+- A Google Cloud project (Gmail API)
+- **ngrok** for local testing
 
-- **Node.js 18+** and npm
-- A **Meta Developer** account with a WhatsApp Business app (Cloud API)
-- A **Groq** API key
-- A **Supabase** project
-- A **Google Cloud** project with the Gmail API enabled and an OAuth client
-- **ngrok** (or any HTTPS tunnel) for local webhook testing
-
-### 1. Clone the repository
-
+### 1. Install
 ```bash
 git clone https://github.com/YOUR-USERNAME/hisaab-bot.git
-cd hisaab-bot/bot
+cd hisaab-bot/backend
 npm install
+cp ../.env.example .env        # Windows: copy ..\.env.example .env
 ```
 
-### 2. Set up environment variables
+### 2. Supabase
+1. Create a project, open the **SQL Editor**, and run `backend/supabase/schema.sql`.
+2. **Then run Fix #1:**
+   ```sql
+   alter table users add column if not exists gmail_connected_at timestamptz;
+   ```
+3. Copy the `Project URL` and the **`service_role`** key into `.env`. Do not use the `anon` key.
 
+### 3. Meta WhatsApp Cloud API (Test Number)
+1. On developers.facebook.com, create an app (Business) and add **WhatsApp**.
+2. Copy the **Phone number ID** and an **access token**.
+3. Add tester numbers under **Manage phone number list**.
+4. Under **Configuration → Webhook**, set the callback URL to `https://<host>/whatsappWebhook`, set the verify token to `WEBHOOK_VERIFY_TOKEN`, and subscribe to **`messages`**.
+
+### 4. Groq
+Create a key at [console.groq.com](https://console.groq.com), and set `GROQ_API_KEY` and `GROQ_MODEL`.
+
+### 5. Google Cloud (Gmail)
+1. Enable the **Gmail API**.
+2. Set the OAuth consent screen to **External** and add testers as **Test users**.
+3. Create an OAuth Client (Web) with redirect URI `https://<host>/auth/gmail/callback`.
+
+> `gmail.readonly` is a restricted scope. Test users work as-is; a public launch needs Google's verification.
+
+### 6. Run
 ```bash
-cp .env.example .env
-# then fill in the values (see the table below)
+npm run dev            # development (nodemon)
+ngrok http 3000        # in a second terminal, then use this URL in Meta and Google
 ```
 
-### 3. Create the database
-
-Open the Supabase **SQL Editor** and run `supabase/schema.sql` (see [Database Schema](#-database-schema)).
-
-### 4. Run the bot
-
+### 7. Deploy
+Any Node host that keeps the process running (Render, Railway, Fly.io or a VPS) works, because the cron job runs inside the server.
 ```bash
-npm run dev        # development (auto-reload)
-# or
-npm start          # production
+npm install && npm start
 ```
-
-### 5. Connect the WhatsApp webhook
-
-```bash
-ngrok http 3000
-```
-
-In **Meta Developer → WhatsApp → Configuration**:
-- **Callback URL:** `https://YOUR-NGROK-URL/webhook`
-- **Verify token:** the same value as `WHATSAPP_VERIFY_TOKEN`
-- Subscribe to the **messages** field
-
-### 6. Connect Gmail (auto-detection)
-
-1. In Google Cloud Console, enable the **Gmail API**.
-2. Create an **OAuth client ID** (Web application) and add `GOOGLE_REDIRECT_URI` as an authorised redirect URI.
-3. Add your pilot users as **test users** on the OAuth consent screen.
-4. Send `connect gmail` to the bot and open the link it replies with.
+Add the env variables, and set `TZ=Asia/Karachi`.
 
 ---
 
 ## 🔐 Environment Variables
 
-| Variable | Description |
-|---|---|
-| `PORT` | Server port (default `3000`) |
-| `WHATSAPP_TOKEN` | Permanent access token from Meta |
-| `WHATSAPP_PHONE_NUMBER_ID` | Phone number ID of the WhatsApp Business number |
-| `WHATSAPP_VERIFY_TOKEN` | Any secret string, used to verify the webhook |
-| `GROQ_API_KEY` | Groq API key (LLM, Whisper, Vision) |
-| `SUPABASE_URL` | Supabase project URL |
-| `SUPABASE_SERVICE_ROLE_KEY` | Service role key (server side only, never expose it) |
-| `GOOGLE_CLIENT_ID` | Google OAuth client ID |
-| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
-| `GOOGLE_REDIRECT_URI` | e.g. `https://YOUR-DOMAIN/oauth/google/callback` |
-| `GMAIL_POLL_CRON` | Cron schedule (default `*/5 * * * *`) |
-| `BANK_SENDERS` | Comma-separated bank alert sender addresses to read |
+| Variable | Required | Description |
+|---|:---:|---|
+| `PORT` | | Default `3000` |
+| `BASE_URL` | | Public server URL |
+| `WHATSAPP_PHONE_NUMBER_ID` | ✅ | Meta → WhatsApp → API Setup |
+| `WHATSAPP_TOKEN` | ✅ | Temporary (24h) or System User token |
+| `GRAPH_API_VERSION` | | Default `v21.0` |
+| `WEBHOOK_VERIFY_TOKEN` | ✅ | Any secret string |
+| `GROQ_API_KEY` | ✅ | Groq key |
+| `GROQ_MODEL` | | Default `llama-3.3-70b-versatile` |
+| `SUPABASE_URL` | ✅ | Project URL |
+| `SUPABASE_SERVICE_ROLE_KEY` | ✅ | **Service role** key (server only) |
+| `GOOGLE_CLIENT_ID` | ✅* | OAuth client ID |
+| `GOOGLE_CLIENT_SECRET` | ✅* | OAuth client secret |
+| `GMAIL_REDIRECT_URI` | ✅* | `https://<host>/auth/gmail/callback` |
 
-`.env.example`
+<sub>* Needed for Gmail auto-detection.</sub>
+
+**`.env.example`**
 ```env
+# ---------- SERVER ----------
 PORT=3000
-WHATSAPP_TOKEN=
+BASE_URL=https://your-host.example.com
+
+# ---------- META WHATSAPP CLOUD API (TEST NUMBER) ----------
 WHATSAPP_PHONE_NUMBER_ID=
-WHATSAPP_VERIFY_TOKEN=
+WHATSAPP_TOKEN=
+GRAPH_API_VERSION=v21.0
+WEBHOOK_VERIFY_TOKEN=
+
+# ---------- GROQ (AI) ----------
 GROQ_API_KEY=
+GROQ_MODEL=llama-3.3-70b-versatile
+
+# ---------- SUPABASE ----------
 SUPABASE_URL=
 SUPABASE_SERVICE_ROLE_KEY=
+
+# ---------- GOOGLE OAUTH / GMAIL ----------
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
-GOOGLE_REDIRECT_URI=
-GMAIL_POLL_CRON=*/5 * * * *
-BANK_SENDERS=
+GMAIL_REDIRECT_URI=https://your-host.example.com/auth/gmail/callback
 ```
 
-> ⚠️ Never commit `.env`. It is listed in `.gitignore`.
+> 🚨 **Never push `.env`.** If it was ever shared, rotate the WhatsApp token, Groq key, Supabase service role key and Google client secret.
+
+---
+
+## 🌐 API Endpoints
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/` | Health check |
+| `GET` | `/whatsappWebhook` | Meta webhook verification |
+| `POST` | `/whatsappWebhook` | Incoming WhatsApp messages |
+| `GET` | `/auth/gmail?userId=92300…` | Start Google OAuth (testing) |
+| `GET` | `/auth/gmail/callback` | Google OAuth redirect |
 
 ---
 
 ## 🗄 Database Schema
 
-```sql
--- users: one row per WhatsApp number
-create table users (
-  id            uuid primary key default gen_random_uuid(),
-  wa_number     text unique not null,
-  name          text,
-  savings_pct   int  default 25,
-  created_at    timestamptz default now()
-);
+| Table | Purpose | Key columns |
+|---|---|---|
+| `users` | One row per WhatsApp number | `whatsapp_id`, `gmail_connected`, `gmail_refresh_token`, `gmail_connected_at` *(Fix #1)*, `banks`, `bank_senders`, `onboarding_step` |
+| `expenses` | Ledger (expense **and** income) | `amount`, `merchant`, `category`, `transaction_type`, `source` (`manual` · `bank_email` · `receipt_ocr`), `transaction_date` |
+| `processed_emails` | Duplicate protection | `message_id`, `user_id` |
+| `oauth_states` | OAuth CSRF protection | `state`, `user_id`, `created_at` |
 
--- people: P2P memory (who is who)
-create table people (
-  id            uuid primary key default gen_random_uuid(),
-  user_id       uuid references users(id) on delete cascade,
-  raw_name      text not null,          -- e.g. 'RAZA M'
-  display_name  text,                   -- e.g. 'Raza'
-  label         text,                   -- Rider | Dost | Customer | Family | Bill | Shop | Employer
-  created_at    timestamptz default now(),
-  unique (user_id, raw_name)
-);
-
--- transactions: the ledger
-create table transactions (
-  id            uuid primary key default gen_random_uuid(),
-  user_id       uuid references users(id) on delete cascade,
-  direction     text check (direction in ('in','out','save')),
-  amount        numeric(12,2) not null,
-  category      text,
-  note          text,
-  person_id     uuid references people(id),
-  is_unknown    boolean default false,
-  payment       text,                   -- Cash | Card | Bank | Wallet
-  bank          text,
-  source        text check (source in ('text','voice','receipt','bank_email')),
-  source_ref    text,                   -- Gmail message ID, used to avoid duplicates
-  occurred_at   timestamptz not null default now(),
-  created_at    timestamptz default now(),
-  unique (user_id, source_ref)
-);
-
--- gmail_tokens: OAuth tokens per user
-create table gmail_tokens (
-  user_id       uuid primary key references users(id) on delete cascade,
-  refresh_token text not null,
-  last_checked  timestamptz
-);
-
-create index on transactions (user_id, occurred_at desc);
-create index on transactions (user_id, category);
-```
+RLS is **on** with **zero policies**, so only the server's service role key can access the data.
 
 ---
 
-## 💬 Bot Commands
+## 🧪 Testing the Bot
 
-The bot understands natural Roman Urdu. These are examples, not fixed commands.
-
-| You send | What happens |
-|---|---|
-| `lunch pe 850 lagay` | Saves an expense: Food, Cash, Rs 850 |
-| `petrol 3 hazaar`, `do sau rickshaw` | Understands *hazaar*, *sau*, *k* and *lakh* |
-| `Ali ko 2000 bheje` | Money sent to a person |
-| `Usman ne 1500 diye` | Money received from a person (new names are asked once) |
-| `salary 150000 mili` | Income |
-| `2000 bachat kiye` | Adds to savings |
-| 🎙 voice note | Transcribed, then saved |
-| 📷 receipt photo | OCR reads the merchant, items and total |
-| `Food pe kitna?` | Category total for this month |
-| `is mahine total kitna?` | Month summary |
-| `kis kis ko paise bheje?` | Money out, grouped by person |
-| `kis ne paise bheje?` | Money in, grouped by person |
-| `water bill diya?` | Checks whether a bill was paid, when and from which bank |
-| `unknown transactions` | Lists flagged payees |
-| `savings plan batao` | Shows the 25% target and progress |
-| `percentage 20% kar do` | Changes the savings rule |
-| `weekly report` / `report` | 7-day summary / monthly PDF |
-| `edit 900` · `undo` | Fix or remove the last entry |
-| `connect gmail` | Starts Google sign-in for auto-detection |
-| `help` | Menu |
-
----
-
-## 🌐 Website (Landing Page)
-
-The `website/` folder is a static landing page that explains the whole project: problem, features, P2P, how it works, demo, comparison, audience, roadmap, pilot and team.
-
-- **Interactive hero:** a WhatsApp-style phone (`assets/hero-chat.html`) with **Replay animation**, **Try manually** and **Voice & receipt examples**
-- **Downloadable sample report** (PDF)
-- Responsive on desktop, tablet and mobile
-- No build step
-
-### Deploy on Netlify
-
-**Option A: drag and drop**
-1. Go to [app.netlify.com/drop](https://app.netlify.com/drop)
-2. Drag the `website` folder onto the page
-3. Rename the site under *Site settings → Change site name*
-
-**Option B: from GitHub**
-1. *Add new site → Import from Git* and pick this repo
-2. **Base directory:** `website` · **Build command:** *(empty)* · **Publish directory:** `website`
-3. Deploy
-
-### Run locally
+| # | Send | Expected |
+|---|---|---|
+| 1 | `Hi` | Welcome message + Gmail link |
+| 2 | `skip` | Setup complete |
+| 3 | `Aaj KFC pe 1200 kharch hue` | `✅ Expense added! PKR 1,200` |
+| 4 | `Food pe kitna kharch hua?` | Food total this month |
+| 5 | Receipt photo | `📸 Receipt se expense add ho gaya!` |
+| 6 | Voice note *"petrol 2500"* | Transcribed and saved |
+| 7 | Bank email (after Fix #1 + bank sender) | `🏦 New Transaction Alert` within 5 min |
 
 ```bash
-cd website
-npx serve .      # or simply open index.html in a browser
+# Webhook verification
+curl "http://localhost:3000/whatsappWebhook?hub.mode=subscribe&hub.verify_token=YOUR_TOKEN&hub.challenge=12345"
+
+# Simulate a message
+curl -X POST http://localhost:3000/whatsappWebhook -H "Content-Type: application/json" \
+  -d '{"object":"whatsapp_business_account","entry":[{"changes":[{"value":{"messaging_product":"whatsapp","messages":[{"from":"923001234567","id":"wamid.TEST1","type":"text","text":{"body":"Aaj KFC pe 1200 kharch hue"}}]},"field":"messages"}]}]}'
 ```
 
 ---
 
-## 📄 Monthly PDF Report
+## 🌐 Website (Frontend)
 
-Send **`report`** on WhatsApp to get a two-page money report built from your ledger.
+A static landing page (HTML, CSS, JS) that explains the whole project. No build step is needed.
 
-**What's inside**
-1. Money spent, received, net and number of transactions
-2. Where the money went, by category (donut + bars)
-3. How each transaction was added: auto-detected email, receipt, voice or text
-4. Merchants and senders with **P2P labels**
-5. Top 5 payments, banks, daily spending chart, and the 25% savings target
+| Section | What it shows |
+|---|---|
+| **Hero** | Name, ⚡ Auto-detection and ⇄ P2P badges, CTAs, **interactive WhatsApp phone** |
+| **Stats · Problem** | SBP numbers, the four money sources and the Person → Person problem |
+| **Features · P2P** | Two core powers + 6 features; Water Board, Rider, Dost and Unknown examples |
+| **How it works** | Two paths into one ledger + tech stack |
+| **Demo** | 3 tabs of WhatsApp screens |
+| **Report** | PDF preview + **Download** button |
+| **Compare · Audience · Roadmap · Pilot · Team** | The rest of the pitch |
 
-📥 [Download the sample report (November 2026)](website/assets/Hisaab_Bot_Money_Report_Nov_2026.pdf)
+| Features | P2P |
+|---|---|
+| ![Features](docs/screenshots/features.png) | ![P2P](docs/screenshots/p2p.png) |
+
+| How it works | Demo |
+|---|---|
+| ![How it works](docs/screenshots/how-it-works.png) | ![Demo](docs/screenshots/demo.png) |
+
+### Interactive hero demo
+`frontend/website/assets/hero-chat.html` is loaded in an iframe.
+
+| Control | What it does |
+|---|---|
+| **↻ Replay animation** | Credit from *RAZA M* → **Ask about this** → *"Rider"* → debit → voice, manual and receipt examples |
+| **Try manually** | The visitor taps **Ask about this** and types the answer |
+| **Voice & receipt examples** | Rs 2,500 + Rs 850 + Rs 3,700 = **Rs 7,050** |
+
+<p align="center"><img src="docs/screenshots/mobile.png" alt="Mobile view" width="280"></p>
+
+### Run and deploy
+```bash
+cd frontend/website
+npx serve .                  # or open index.html directly
+```
+
+**Netlify:**
+- **Drag and drop:** go to [app.netlify.com/drop](https://app.netlify.com/drop) and drop the `frontend/website` folder.
+- **From GitHub:** set the base and publish directory to `frontend/website`, and leave the build command empty.
+
+### Where to edit
+
+| Change | File |
+|---|---|
+| Text, sections, team | `index.html` |
+| Colours, layout, mobile | `style.css` (`:root` variables) |
+| Demo tab chats | `script.js` → `DEMOS` |
+| Hero phone conversation | `assets/hero-chat.html` → `txs`, `voiceExample`, `manualExample`, `receiptExample` |
+| Downloadable report | `assets/Hisaab_Bot_Money_Report_Nov_2026.pdf` |
+
+**Design:** Blue `#4285F4`, Red `#EA4335`, Yellow `#FBBC04`, Green `#34A853`, Navy `#0F1B33` and WhatsApp green `#0B8A5E`, with **Poppins** headings and **Inter** body text (Google Fonts). The logo is a four-colour ring with **H**, followed by **Hisaab.Bot** with a yellow dot. It is the same on the website, the PDF report and the pitch deck.
+
+---
+
+## 📄 Monthly PDF Report and Pitch Deck
+
+![Report section](docs/screenshots/report-section.png)
+
+**Sample report:** `Hisaab_Bot_Money_Report_Nov_2026.pdf`, two pages:
+- Rs 95,000 spent, Rs 38,000 received, 27 transactions
+- Categories, sources (email, receipt, voice, text), merchants with P2P labels
+- Top 5 payments, banks, daily chart, 25% savings target
+
+**Pitch deck:** `Hisaab_Bot_Pitch.pdf` / `.pptx`, 14 slides:
+1. Cover
+2. Team
+3. Problem
+4. Why we built it
+5. Audience
+6. P2P problem
+7. Comparison
+8. How it works
+9. to 11. Demos
+12. Future scope
+13. Pilot
+14. Conclusion
+
+---
+
+## 🔍 What Is Real and What Is Simulated
+
+| Item | Status |
+|---|---|
+| Backend: WhatsApp, onboarding, manual entry, OCR, voice, questions | ✅ Real code |
+| Backend: Gmail auto-detection | ✅ Real code, ⚠️ needs Fix #1 |
+| Website layout, navigation, downloads | ✅ Real |
+| Website hero chat and demo tabs | 🎭 Scripted samples, **not** connected to the bot |
+| Voice and receipt in the website demo | 🎭 Simulated in the browser |
+| PDF report | 🎭 Sample data; the backend doesn't generate it yet |
+| P2P labels, unknown alerts, savings, reports | 🗺 Shown as the product vision, not built in the backend yet |
+
+---
+
+## 🔒 Security
+
+- **No Gmail password**: only an OAuth refresh token with `gmail.readonly`.
+- The bot reads **only** emails from configured bank senders.
+- The **WhatsApp `from` number** is the only trusted user ID; AI output is never used as an ID.
+- OAuth `state` is a random UUID, **one-time**, and expires in **15 minutes**.
+- The **service role key** stays on the server; RLS blocks client access.
+- `.env` is git-ignored.
+
+Next steps: encrypt the refresh tokens at rest, and add a `disconnect gmail` command.
+
+---
+
+## 🧯 Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| "Something went wrong connecting Gmail" | [Fix #1](#fix-1--add-the-missing-gmail_connected_at-column) |
+| Bank name after "add bank" is treated as an expense | [Fix #2](#fix-2--make-add-another-bank-work-after-onboarding) |
+| Webhook 403 | `WEBHOOK_VERIFY_TOKEN` mismatch |
+| Webhook receives nothing | Not subscribed to `messages`, or the number isn't a test recipient |
+| WhatsApp send auth error | The 24h token expired |
+| No refresh token from Google | Revoke at myaccount.google.com/permissions and reconnect |
+| Bank emails are not detected | The sender email doesn't match the bank's real `From` address |
+| Bot sometimes doesn't reply | [Fix #4](#fix-4--validate-the-date-the-ai-returns) |
+| Supabase RLS error | `anon` key used instead of `service_role` |
+| Website fonts look different | Offline; Google Fonts need internet |
 
 ---
 
@@ -510,59 +598,42 @@ Send **`report`** on WhatsApp to get a two-page money report built from your led
 
 | ✅ For | ❌ Not for (for now) |
 |---|---|
-| University students with a monthly allowance | People without smartphones or WhatsApp |
-| Freelancers with irregular income | Investors and traders wanting portfolio advice |
-| Young salaried professionals (18–35) with Gmail bank alerts | Large companies needing full accounting, payroll and audits |
-| **Businesses and shopkeepers** receiving payments from customers, riders and suppliers | Users who share no bank alert and never log cash |
-| Urban users comfortable with WhatsApp and Roman Urdu | |
+| University students | People without smartphones or WhatsApp |
+| Freelancers with irregular income | Investors and traders |
+| Young salaried professionals (18–35) with Gmail bank alerts | Large companies needing full accounting |
+| Businesses and shopkeepers | Users who share no alerts and log nothing |
 
 ---
 
 ## 🧪 Pilot and Success Metrics
 
-**Pilot:** 30–50 students, freelancers and small shopkeepers, for 4 weeks.
-**Weakest assumption, tested first:** will people connect Gmail and keep logging the rest?
+30–50 students, freelancers and shopkeepers, for 4 weeks.
 
 | Metric | Target |
 |---|---|
 | Amount and direction read correctly | **97%+** |
 | Capture rate (logged ÷ bank statement) | **70%+** |
-| Median time to log one typed expense | **< 10 s** |
-| Users still active in week 4 | **40%+** |
-| Wrong totals in answers | **< 2%** |
-
----
-
-## ⚠️ Known Limitations
-
-We are open about these, and each one is on the roadmap.
-
-- **SMS alerts:** many Pakistani banks and wallets send alerts by **SMS, not email**. These are not auto-detected yet.
-- **Gmail verification:** reading Gmail uses a restricted Google scope. Beyond test users, public launch needs Google's app verification and security assessment.
-- **Cash still needs a message:** cash spending is logged by text, voice or photo, which is easier than before but not automatic.
-- **AI provider privacy:** message text is sent to Groq for extraction. A self-hosted model is planned.
-- **WhatsApp costs:** business-initiated template messages have a per-message cost at scale.
-- **Bank email formats** can change; failed parses are reviewed weekly.
+| Median time to log one expense | **< 10 s** |
+| Active in week 4 | **40%+** |
+| Wrong totals | **< 2%** |
 
 ---
 
 ## 🗺 Roadmap
 
-- [x] **Phase 1 · Pilot:** WhatsApp logging (text, voice, photo), Gmail auto-detection, P2P tracking, unknown-payee alerts, 25% savings target
-- [ ] **Phase 2 · Multi-bank ledger:** several banks and wallets in one ledger, import old statements and merge with past data (no duplicates), SMS alert reading
-- [ ] **Phase 3 · Reports and tax:** monthly and yearly PDF statements on WhatsApp, income tax estimate on current FBR slabs, tax-season summary, zakat calculator
-- [ ] **Phase 4 · Business and open banking:** shopkeeper mode (customer and supplier ledger), direct bank data once SBP Open Banking rules are in force, self-hosted AI model
+![Roadmap](docs/screenshots/roadmap.png)
 
----
-
-## 🔒 Privacy and Security
-
-- **No passwords stored.** Gmail access uses Google OAuth with **read-only** scope.
-- **Only bank emails are read**, filtered by known sender addresses.
-- **Tokens and keys** stay on the server and are never sent to the client.
-- **Every entry is traceable** to its source (`text`, `voice`, `receipt`, `bank_email`).
-- **Users can disconnect Gmail** and delete their data at any time.
-- Hisaab.Bot gives **estimates and reminders, not financial or tax advice**.
+- [x] WhatsApp bot: onboarding, manual entry, OCR, voice, questions
+- [x] Gmail auto-detection with duplicate protection *(after Fix #1)*
+- [x] Website, interactive demo, pitch deck, sample report
+- [ ] Fix #1 – #5
+- [ ] **P2P tracking:** `people` table, labels, "Ask about this" button
+- [ ] Unknown payee alerts, who-paid-whom and bill-check questions
+- [ ] Savings target + weekly report + monthly PDF on WhatsApp
+- [ ] Edit / undo
+- [ ] Multi-bank ledger, statement import, SMS alerts and wallets
+- [ ] Tax estimate (FBR slabs), zakat calculator
+- [ ] Connect the website to the live bot, add automated tests
 
 ---
 
@@ -579,18 +650,8 @@ We are open about these, and each one is on the roadmap.
 
 Built for **DevFest Hackathon 2026** 🇵🇰
 
----
-
-## 📜 License
-
-This project is released under the **MIT License**. See [`LICENSE`](LICENSE) for details.
-
----
-
 <div align="center">
 
 **One WhatsApp chat. Every rupee accounted for.**
-
-⭐ If you like this project, give it a star!
 
 </div>
